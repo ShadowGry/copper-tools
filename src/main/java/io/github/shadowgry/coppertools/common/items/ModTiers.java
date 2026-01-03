@@ -28,42 +28,38 @@ import net.neoforged.neoforge.common.SimpleTier;
  */
 public class ModTiers {
 	public static final Tier COPPER = new SimpleTier(
-		2,
+		BlockTags.INCORRECT_FOR_IRON_TOOL,
 		250,
 		6.0F,
 		2.0F,
 		14,
-		BlockTags.NEEDS_IRON_TOOL,
 		() -> Ingredient.of(Items.IRON_PICKAXE)
 	);
-	
+
 	public static final Tier EXPOSED_COPPER = new SimpleTier(
-		2,
+		BlockTags.INCORRECT_FOR_IRON_TOOL,
 		200,
 		6.0F,
 		2.0F,
 		14,
-		BlockTags.NEEDS_IRON_TOOL,
 		() -> Ingredient.of(Items.COPPER_INGOT)
 	);
-	
+
 	public static final Tier WEATHERED_COPPER = new SimpleTier(
-		2,
+		BlockTags.INCORRECT_FOR_IRON_TOOL,
 		150,
 		6.0F,
 		2.0F,
 		14,
-		BlockTags.NEEDS_IRON_TOOL,
 		() -> Ingredient.of(Items.COPPER_INGOT)
 	);
-	
+
 	public static final Tier OXIDIZED_COPPER = new SimpleTier(
-		2,
+		BlockTags.INCORRECT_FOR_IRON_TOOL,
 		100,
 		6.0F,
 		2.0F,
 		14,
-		BlockTags.NEEDS_IRON_TOOL,
 		() -> Ingredient.of(Items.COPPER_INGOT)
 	);
 }

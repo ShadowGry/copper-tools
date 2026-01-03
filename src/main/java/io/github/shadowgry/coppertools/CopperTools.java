@@ -18,6 +18,7 @@
 package io.github.shadowgry.coppertools;
 
 import io.github.shadowgry.coppertools.common.events.OxidizeEventHandler;
+import io.github.shadowgry.coppertools.common.items.ModArmorMaterials;
 import io.github.shadowgry.coppertools.common.items.ModCreativeModeTabs;
 import io.github.shadowgry.coppertools.common.items.ModItems;
 import net.neoforged.bus.api.IEventBus;
@@ -29,8 +30,9 @@ public class CopperTools {
 	public static final String MOD_ID = "coppertools";
 	
 	public CopperTools(IEventBus modEventBus) {
+		ModArmorMaterials.register(modEventBus);
 		ModItems.register(modEventBus);
 		ModCreativeModeTabs.register(modEventBus);
-		NeoForge.EVENT_BUS.register(new OxidizeEventHandler());
+		// NeoForge.EVENT_BUS.register(new OxidizeEventHandler());
 	}
 }
