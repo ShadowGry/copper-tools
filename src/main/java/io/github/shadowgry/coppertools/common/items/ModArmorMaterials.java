@@ -51,9 +51,6 @@ public class ModArmorMaterials {
 		List.of(
 			new ArmorMaterial.Layer(
 				new ResourceLocation(CopperTools.MOD_ID, "copper")
-			),
-			new ArmorMaterial.Layer(
-				new ResourceLocation(CopperTools.MOD_ID, "copper"), "_overlay", true
 			)
 		),
 		1.0F,
@@ -73,9 +70,6 @@ public class ModArmorMaterials {
 		List.of(
 			new ArmorMaterial.Layer(
 				new ResourceLocation(CopperTools.MOD_ID, "exposed_copper")
-			),
-			new ArmorMaterial.Layer(
-				new ResourceLocation(CopperTools.MOD_ID, "exposed_copper"), "_overlay", true
 			)
 		),
 		1.0F,
@@ -95,9 +89,6 @@ public class ModArmorMaterials {
 		List.of(
 			new ArmorMaterial.Layer(
 				new ResourceLocation(CopperTools.MOD_ID, "weathered_copper")
-			),
-			new ArmorMaterial.Layer(
-				new ResourceLocation(CopperTools.MOD_ID, "weathered_copper"), "_overlay", true
 			)
 		),
 		1.0F,
@@ -117,9 +108,6 @@ public class ModArmorMaterials {
 		List.of(
 			new ArmorMaterial.Layer(
 				new ResourceLocation(CopperTools.MOD_ID, "oxidized_copper")
-			),
-			new ArmorMaterial.Layer(
-				new ResourceLocation(CopperTools.MOD_ID, "oxidized_copper"), "_overlay", true
 			)
 		),
 		1.0F,
