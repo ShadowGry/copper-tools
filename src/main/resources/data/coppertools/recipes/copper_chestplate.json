@@ -11,6 +11,6 @@
 		}
 	},
 	"result": {
-		"item": "coppertools:copper_chestplate"
+		"id": "coppertools:copper_chestplate"
 	}
 }

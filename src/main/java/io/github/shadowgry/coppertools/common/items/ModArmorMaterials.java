@@ -18,117 +18,103 @@
 package io.github.shadowgry.coppertools.common.items;
 
 import java.util.EnumMap;
-import java.util.function.Supplier;
+import java.util.List;
 
 import io.github.shadowgry.coppertools.CopperTools;
 
 import net.minecraft.Util;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
-public enum ModArmorMaterials implements ArmorMaterial {
-	COPPER("copper", 25, Util.make(new EnumMap<>(ArmorItem.Type.class), (type) -> {
-		type.put(ArmorItem.Type.BOOTS, 2);
-		type.put(ArmorItem.Type.LEGGINGS, 5);
-		type.put(ArmorItem.Type.CHESTPLATE, 6);
-		type.put(ArmorItem.Type.HELMET, 2);
-	}), 12, SoundEvents.ARMOR_EQUIP_IRON, 1.0F, 0.0F, () ->
-		Ingredient.of(Items.COPPER_INGOT)
-	),
-	EXPOSED_COPPER("exposed_copper", 25, Util.make(new EnumMap<>(ArmorItem.Type.class), (type) -> {
-		type.put(ArmorItem.Type.BOOTS, 2);
-		type.put(ArmorItem.Type.LEGGINGS, 5);
-		type.put(ArmorItem.Type.CHESTPLATE, 6);
-		type.put(ArmorItem.Type.HELMET, 2);
-	}), 12, SoundEvents.ARMOR_EQUIP_IRON, 1.0F, 0.0F, () ->
-		Ingredient.of(Items.COPPER_INGOT)
-	),
-	WEATHERED_COPPER("weathered_copper", 25, Util.make(new EnumMap<>(ArmorItem.Type.class), (type) -> {
-		type.put(ArmorItem.Type.BOOTS, 2);
-		type.put(ArmorItem.Type.LEGGINGS, 5);
-		type.put(ArmorItem.Type.CHESTPLATE, 6);
-		type.put(ArmorItem.Type.HELMET, 2);
-	}), 12, SoundEvents.ARMOR_EQUIP_IRON, 1.0F, 0.0F, () ->
-		Ingredient.of(Items.COPPER_INGOT)
-	),
-	OXIDIZED_COPPER("oxidized_copper", 25, Util.make(new EnumMap<>(ArmorItem.Type.class), (type) -> {
-		type.put(ArmorItem.Type.BOOTS, 2);
-		type.put(ArmorItem.Type.LEGGINGS, 5);
-		type.put(ArmorItem.Type.CHESTPLATE, 6);
-		type.put(ArmorItem.Type.HELMET, 2);
-	}), 12, SoundEvents.ARMOR_EQUIP_IRON, 1.0F, 0.0F, () ->
-		Ingredient.of(Items.COPPER_INGOT)
-	);
+public class ModArmorMaterials {
 
-	private static final EnumMap<ArmorItem.Type, Integer> HEALTH_FUNCTION_FOR_TYPE = Util.make(new EnumMap<>(ArmorItem.Type.class), (type) -> {
-		type.put(ArmorItem.Type.BOOTS, 13);
-		type.put(ArmorItem.Type.LEGGINGS, 15);
-		type.put(ArmorItem.Type.CHESTPLATE, 16);
-		type.put(ArmorItem.Type.HELMET, 11);
-	});
-	private final String name;
-	private final int durabilityMultiplier;
-	private final EnumMap<ArmorItem.Type, Integer> protectionFunctionForType;
-	private final int enchantmentValue;
-	private final SoundEvent sound;
-	private final float toughness;
-	private final float knockbackResistance;
-	private final Supplier<Ingredient> repairIngredient;
+	private static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, CopperTools.MOD_ID);
 
-	ModArmorMaterials(String name, int durabilityMultiplier, EnumMap<ArmorItem.Type, Integer> protectionFunctionForType,
-					  int enchantmentValue, SoundEvent sound, float toughness, float knockbackResistance,
-					  Supplier<Ingredient> repairIngredient) {
-		this.name = CopperTools.MOD_ID + ":" + name;
-		this.durabilityMultiplier = durabilityMultiplier;
-		this.protectionFunctionForType = protectionFunctionForType;
-		this.enchantmentValue = enchantmentValue;
-		this.sound = sound;
-		this.toughness = toughness;
-		this.knockbackResistance = knockbackResistance;
-		this.repairIngredient = repairIngredient;
-	}
+	public static final Holder<ArmorMaterial> COPPER = ARMOR_MATERIALS.register("copper", () -> new ArmorMaterial(
+		Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+			map.put(ArmorItem.Type.BOOTS, 2);
+			map.put(ArmorItem.Type.LEGGINGS, 5);
+			map.put(ArmorItem.Type.CHESTPLATE, 6);
+			map.put(ArmorItem.Type.HELMET, 2);
+		}),
+		12,
+		SoundEvents.ARMOR_EQUIP_IRON,
+		() -> Ingredient.of(Items.COPPER_INGOT),
+		List.of(
+			new ArmorMaterial.Layer(
+				new ResourceLocation(CopperTools.MOD_ID, "copper")
+			)
+		),
+		1.0F,
+		0.0F
+	));
 
-	@Override
-	public int getDurabilityForType(ArmorItem.Type type) {
-		return HEALTH_FUNCTION_FOR_TYPE.get(type) * durabilityMultiplier;
-	}
+	public static final Holder<ArmorMaterial> EXPOSED_COPPER = ARMOR_MATERIALS.register("exposed_copper", () -> new ArmorMaterial(
+		Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+			map.put(ArmorItem.Type.BOOTS, 2);
+			map.put(ArmorItem.Type.LEGGINGS, 5);
+			map.put(ArmorItem.Type.CHESTPLATE, 6);
+			map.put(ArmorItem.Type.HELMET, 2);
+		}),
+		12,
+		SoundEvents.ARMOR_EQUIP_IRON,
+		() -> Ingredient.of(Items.COPPER_INGOT),
+		List.of(
+			new ArmorMaterial.Layer(
+				new ResourceLocation(CopperTools.MOD_ID, "exposed_copper")
+			)
+		),
+		1.0F,
+		0.0F
+	));
 
-	@Override
-	public int getDefenseForType(ArmorItem.Type type) {
-		return protectionFunctionForType.get(type);
-	}
+	public static final Holder<ArmorMaterial> WEATHERED_COPPER = ARMOR_MATERIALS.register("weathered_copper", () -> new ArmorMaterial(
+		Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+			map.put(ArmorItem.Type.BOOTS, 2);
+			map.put(ArmorItem.Type.LEGGINGS, 5);
+			map.put(ArmorItem.Type.CHESTPLATE, 6);
+			map.put(ArmorItem.Type.HELMET, 2);
+		}),
+		12,
+		SoundEvents.ARMOR_EQUIP_IRON,
+		() -> Ingredient.of(Items.COPPER_INGOT),
+		List.of(
+			new ArmorMaterial.Layer(
+				new ResourceLocation(CopperTools.MOD_ID, "weathered_copper")
+			)
+		),
+		1.0F,
+		0.0F
+	));
 
-	@Override
-	public int getEnchantmentValue() {
-		return enchantmentValue;
-	}
+	public static final Holder<ArmorMaterial> OXIDIZED_COPPER = ARMOR_MATERIALS.register("oxidized_copper", () -> new ArmorMaterial(
+		Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+			map.put(ArmorItem.Type.BOOTS, 2);
+			map.put(ArmorItem.Type.LEGGINGS, 5);
+			map.put(ArmorItem.Type.CHESTPLATE, 6);
+			map.put(ArmorItem.Type.HELMET, 2);
+		}),
+		12,
+		SoundEvents.ARMOR_EQUIP_IRON,
+		() -> Ingredient.of(Items.COPPER_INGOT),
+		List.of(
+			new ArmorMaterial.Layer(
+				new ResourceLocation(CopperTools.MOD_ID, "oxidized_copper")
+			)
+		),
+		1.0F,
+		0.0F
+	));
 
-	@Override
-	public SoundEvent getEquipSound() {
-		return sound;
-	}
-
-	@Override
-	public Ingredient getRepairIngredient() {
-		return repairIngredient.get();
-	}
-
-	@Override
-	public String getName() {
-		return name;
-	}
-
-	@Override
-	public float getToughness() {
-		return toughness;
-	}
-
-	@Override
-	public float getKnockbackResistance() {
-		return knockbackResistance;
+	public static void register(IEventBus modEventBus) {
+		ARMOR_MATERIALS.register(modEventBus);
 	}
 }
