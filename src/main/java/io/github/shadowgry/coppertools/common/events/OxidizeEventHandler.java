@@ -20,25 +20,27 @@ package io.github.shadowgry.coppertools.common.events;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
-import io.github.shadowgry.coppertools.common.items.ModArmorMaterials;
 import io.github.shadowgry.coppertools.common.items.ModItems;
 import io.github.shadowgry.coppertools.common.items.ModTiers;
 import com.mojang.logging.LogUtils;
 
-import net.neoforged.neoforge.registries.DeferredItem;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import org.slf4j.Logger;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -87,48 +89,53 @@ public class OxidizeEventHandler {
 	 * The damage value required before the armor oxidises to the next stage. First dimension is the armor material, the
 	 * second dimension is the equipment slot.
 	 */
-	private final int[][] OXIDIZE_DAMAGE_ARMOR = new int [][] {
-		{
-			ModArmorMaterials.COPPER.getDurabilityForType(ArmorItem.Type.HELMET) / 4,
-			ModArmorMaterials.COPPER.getDurabilityForType(ArmorItem.Type.CHESTPLATE) / 4,
-			ModArmorMaterials.COPPER.getDurabilityForType(ArmorItem.Type.LEGGINGS) / 4,
-			ModArmorMaterials.COPPER.getDurabilityForType(ArmorItem.Type.BOOTS) / 4
-		},
-		{
-			ModArmorMaterials.EXPOSED_COPPER.getDurabilityForType(ArmorItem.Type.HELMET) * 1/2,
-			ModArmorMaterials.EXPOSED_COPPER.getDurabilityForType(ArmorItem.Type.CHESTPLATE) * 1/2,
-			ModArmorMaterials.EXPOSED_COPPER.getDurabilityForType(ArmorItem.Type.LEGGINGS) * 1/2,
-			ModArmorMaterials.EXPOSED_COPPER.getDurabilityForType(ArmorItem.Type.BOOTS) * 1/2
-		},
-		{
-			ModArmorMaterials.WEATHERED_COPPER.getDurabilityForType(ArmorItem.Type.HELMET) * 3/4,
-			ModArmorMaterials.WEATHERED_COPPER.getDurabilityForType(ArmorItem.Type.CHESTPLATE) * 3/4,
-			ModArmorMaterials.WEATHERED_COPPER.getDurabilityForType(ArmorItem.Type.LEGGINGS) * 3/4,
-			ModArmorMaterials.WEATHERED_COPPER.getDurabilityForType(ArmorItem.Type.BOOTS) * 3/4
-		}
-	};
+	private int[][] OXIDIZE_DAMAGE_ARMOR = null;
 	
-	private final int[][] START_DAMAGE_ARMOR = new int [][] {
-		{
-			ModArmorMaterials.EXPOSED_COPPER.getDurabilityForType(ArmorItem.Type.HELMET) / 4,
-			ModArmorMaterials.EXPOSED_COPPER.getDurabilityForType(ArmorItem.Type.CHESTPLATE) / 4,
-			ModArmorMaterials.EXPOSED_COPPER.getDurabilityForType(ArmorItem.Type.LEGGINGS) / 4,
-			ModArmorMaterials.EXPOSED_COPPER.getDurabilityForType(ArmorItem.Type.BOOTS) / 4
-		},
-		{
-			ModArmorMaterials.WEATHERED_COPPER.getDurabilityForType(ArmorItem.Type.HELMET) * 1/2,
-			ModArmorMaterials.WEATHERED_COPPER.getDurabilityForType(ArmorItem.Type.CHESTPLATE) * 1/2,
-			ModArmorMaterials.WEATHERED_COPPER.getDurabilityForType(ArmorItem.Type.LEGGINGS) * 1/2,
-			ModArmorMaterials.WEATHERED_COPPER.getDurabilityForType(ArmorItem.Type.BOOTS) * 1/2
-		},
-		{
-			ModArmorMaterials.OXIDIZED_COPPER.getDurabilityForType(ArmorItem.Type.HELMET) * 3/4,
-			ModArmorMaterials.OXIDIZED_COPPER.getDurabilityForType(ArmorItem.Type.CHESTPLATE) * 3/4,
-			ModArmorMaterials.OXIDIZED_COPPER.getDurabilityForType(ArmorItem.Type.LEGGINGS) * 3/4,
-			ModArmorMaterials.OXIDIZED_COPPER.getDurabilityForType(ArmorItem.Type.BOOTS) * 3/4
-		}
-	};
-	
+	private int[][] START_DAMAGE_ARMOR = null;
+
+	private void setDamageArmour() {
+		OXIDIZE_DAMAGE_ARMOR = new int[][] {
+			{
+				ModItems.COPPER_HELMET.get().getDefaultInstance().getMaxDamage() / 4,
+				ModItems.COPPER_CHESTPLATE.get().getDefaultInstance().getMaxDamage() / 4,
+				ModItems.COPPER_LEGGINGS.get().getDefaultInstance().getMaxDamage() / 4,
+				ModItems.COPPER_BOOTS.get().getDefaultInstance().getMaxDamage() / 4
+			},
+			{
+				ModItems.EXPOSED_COPPER_HELMET.get().getDefaultInstance().getMaxDamage() / 2,
+				ModItems.EXPOSED_COPPER_CHESTPLATE.get().getDefaultInstance().getMaxDamage() / 2,
+				ModItems.EXPOSED_COPPER_LEGGINGS.get().getDefaultInstance().getMaxDamage() / 2,
+				ModItems.EXPOSED_COPPER_BOOTS.get().getDefaultInstance().getMaxDamage() / 2
+			},
+			{
+				ModItems.WEATHERED_COPPER_HELMET.get().getDefaultInstance().getMaxDamage() * 3/4,
+				ModItems.WEATHERED_COPPER_CHESTPLATE.get().getDefaultInstance().getMaxDamage() * 3/4,
+				ModItems.WEATHERED_COPPER_LEGGINGS.get().getDefaultInstance().getMaxDamage() * 3/4,
+				ModItems.WEATHERED_COPPER_BOOTS.get().getDefaultInstance().getMaxDamage() * 3/4
+			}};
+
+		START_DAMAGE_ARMOR = new int[][] {
+			{
+				ModItems.EXPOSED_COPPER_HELMET.get().getDefaultInstance().getMaxDamage() / 4,
+				ModItems.EXPOSED_COPPER_CHESTPLATE.get().getDefaultInstance().getMaxDamage() / 4,
+				ModItems.EXPOSED_COPPER_LEGGINGS.get().getDefaultInstance().getMaxDamage() / 4,
+				ModItems.EXPOSED_COPPER_BOOTS.get().getDefaultInstance().getMaxDamage() / 4
+			},
+			{
+				ModItems.WEATHERED_COPPER_HELMET.get().getDefaultInstance().getMaxDamage() / 2,
+				ModItems.WEATHERED_COPPER_CHESTPLATE.get().getDefaultInstance().getMaxDamage() / 2,
+				ModItems.WEATHERED_COPPER_LEGGINGS.get().getDefaultInstance().getMaxDamage() / 2,
+				ModItems.WEATHERED_COPPER_BOOTS.get().getDefaultInstance().getMaxDamage() / 2
+			},
+			{
+				ModItems.OXIDIZED_COPPER_HELMET.get().getDefaultInstance().getMaxDamage() * 3/4,
+				ModItems.OXIDIZED_COPPER_CHESTPLATE.get().getDefaultInstance().getMaxDamage() * 3/4,
+				ModItems.OXIDIZED_COPPER_LEGGINGS.get().getDefaultInstance().getMaxDamage() * 3/4,
+				ModItems.OXIDIZED_COPPER_BOOTS.get().getDefaultInstance().getMaxDamage() * 3/4
+			}
+		};
+	}
+
 	List<EquipmentSlot> EQUIPMENT_SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 	
 	public OxidizeEventHandler() {
@@ -144,7 +151,7 @@ public class OxidizeEventHandler {
 	 * TODO: Run earlier during mod loading, rather than on first relevant event.
 	 */
 	private void initializeMaps() {
-		List< List<DeferredItem<?>> > copper_tools = List.of(
+		List< List<Supplier<?>> > copper_tools = List.of(
 			List.of(ModItems.COPPER_SHOVEL, ModItems.EXPOSED_COPPER_SHOVEL, ModItems.WEATHERED_COPPER_SHOVEL, ModItems.OXIDIZED_COPPER_SHOVEL),
 			List.of(ModItems.COPPER_PICKAXE, ModItems.EXPOSED_COPPER_PICKAXE, ModItems.WEATHERED_COPPER_PICKAXE, ModItems.OXIDIZED_COPPER_PICKAXE),
 			List.of(ModItems.COPPER_AXE, ModItems.EXPOSED_COPPER_AXE, ModItems.WEATHERED_COPPER_AXE, ModItems.OXIDIZED_COPPER_AXE),
@@ -152,7 +159,7 @@ public class OxidizeEventHandler {
 			List.of(ModItems.COPPER_SWORD, ModItems.EXPOSED_COPPER_SWORD, ModItems.WEATHERED_COPPER_SWORD, ModItems.OXIDIZED_COPPER_SWORD)
 		);
 		
-		List< List<DeferredItem<?>> > copper_armor = List.of(
+		List< List<Supplier<?>> > copper_armor = List.of(
 			List.of(ModItems.COPPER_HELMET, ModItems.EXPOSED_COPPER_HELMET, ModItems.WEATHERED_COPPER_HELMET, ModItems.OXIDIZED_COPPER_HELMET),
 			List.of(ModItems.COPPER_CHESTPLATE, ModItems.EXPOSED_COPPER_CHESTPLATE, ModItems.WEATHERED_COPPER_CHESTPLATE, ModItems.OXIDIZED_COPPER_CHESTPLATE),
 			List.of(ModItems.COPPER_LEGGINGS, ModItems.EXPOSED_COPPER_LEGGINGS, ModItems.WEATHERED_COPPER_LEGGINGS, ModItems.OXIDIZED_COPPER_LEGGINGS),
@@ -160,7 +167,7 @@ public class OxidizeEventHandler {
 		);
 		
 		toolOxidizeData = new HashMap<>();
-		for(List<DeferredItem<?>> tool_set : copper_tools) {
+		for(List<Supplier<?>> tool_set : copper_tools) {
 			addToolOxidizeData(tool_set);
 		}
 		
@@ -169,7 +176,7 @@ public class OxidizeEventHandler {
 		mapsInitialized = true;
 	}
 	
-	private void addToolOxidizeData(List<DeferredItem<?>> items) {
+	private void addToolOxidizeData(List<Supplier<?>> items) {
 		int size = items.size() - 1;
 		for(int i = 0; i < size; i++) {
 			toolOxidizeData.put(((Item) items.get(i).get()).asItem(),
@@ -177,11 +184,11 @@ public class OxidizeEventHandler {
 		}
 	}
 	
-	private void createArmorOxidizeData(List< List<DeferredItem<?>> > items) {
+	private void createArmorOxidizeData(List< List<Supplier<?>> > items) {
 		armorOxidizeData = new HashMap<>();
 		int equipmentSlot = 0;
 		
-		for(List<DeferredItem<?>> armor_set : items) {
+		for(List<Supplier<?>> armor_set : items) {
 			int size = armor_set.size() - 1;
 			
 			for(int i = 0; i < size; i++) {
@@ -235,7 +242,9 @@ public class OxidizeEventHandler {
 	 * @param player the player where an oxidization may occur.
 	 */
 	private void oxidizeTool(Player player) {
+		// TODO: Run earlier?
 		if(!mapsInitialized) {
+			setDamageArmour();
 			initializeMaps();
 		}
 		
@@ -259,18 +268,22 @@ public class OxidizeEventHandler {
 	 * @param newItem the item to have the custom name, enchantments, and repair cost copied to.
 	 */
 	private void copyModifications(ItemStack oldItem, ItemStack newItem) {
-		if(oldItem.hasCustomHoverName()) {
-			newItem.setHoverName(oldItem.getHoverName());
+		Component customName = oldItem.get(DataComponents.CUSTOM_NAME);
+		if(customName != null) {
+			newItem.set(DataComponents.CUSTOM_NAME, customName);
 		}
-		if(oldItem.isEnchanted() && newItem.isEnchantable()) {
-			Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(oldItem);
-			for(Map.Entry<Enchantment, Integer> entry : enchantments.entrySet()) {
-				newItem.enchant(entry.getKey(), entry.getValue());
+
+		 if(oldItem.isEnchanted() && newItem.isEnchantable()) {
+			ItemEnchantments enchantments = oldItem.getEnchantments();
+			for(Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+				newItem.enchant(entry.getKey().value(), entry.getIntValue());
 			}
 		}
+
 		if(oldItem.isRepairable() && newItem.isRepairable()) {
-			newItem.setRepairCost(oldItem.getBaseRepairCost());
+			newItem.set(DataComponents.REPAIR_COST, oldItem.get(DataComponents.REPAIR_COST));
 		}
+		return;
 	}
 	
 	/**
@@ -281,7 +294,9 @@ public class OxidizeEventHandler {
 	 */
 	@SubscribeEvent
 	public void oxidizeArmor(LivingDamageEvent event) {
+		// TODO: Run earlier?
 		if(!mapsInitialized) {
+			setDamageArmour();
 			initializeMaps();
 		}
 		

@@ -33,6 +33,6 @@ public class CopperTools {
 		ModArmorMaterials.register(modEventBus);
 		ModItems.register(modEventBus);
 		ModCreativeModeTabs.register(modEventBus);
-		// NeoForge.EVENT_BUS.register(new OxidizeEventHandler());
+		NeoForge.EVENT_BUS.register(new OxidizeEventHandler());
 	}
 }
